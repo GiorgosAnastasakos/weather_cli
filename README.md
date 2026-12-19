@@ -17,3 +17,9 @@ Options:
       --plot-dir <PLOT_DIR>    Output directory for plots (default: plots) [default: plots]  
   -h, --help                   Print help  
   -V, --version                Print version  
+  
+  plots example
+  
+  ![Condition forecast](./forecast_conditions.png)
+  ![Temperature forecast](./forecast_temperature.png)
+  
