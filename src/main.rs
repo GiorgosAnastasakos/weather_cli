@@ -1,5 +1,6 @@
 use anyhow::{Context, Result};
 use clap::Parser;
+use plotters::prelude::ShapeStyle;
 use plotters::prelude::*;
 use chrono::NaiveDate;
 
@@ -43,6 +44,13 @@ fn weather_code_description(code: i32) -> &'static str {
         _ => "Unknown",
     }
 }
+
+fn compass_direction(deg: f64) -> &'static str {
+    let dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+    let idx = ((deg / 360.0) * 16.0).round() as usize;
+    dirs[idx % 16]
+}
+
 
 #[derive(Deserialize, Debug)]
 struct CurrentWeather {
@@ -291,16 +299,28 @@ fn plot_temperature(city: &str, daily: &DailyForecast, out_dir: &Path) -> Result
     // Max temperature line (red)
     let max_series: Vec<(NaiveDate, f64)> =
         dates.iter().zip(daily.temperature_2m_max.iter()).map(|(d, t)| (*d, *t)).collect();
-    chart.draw_series(LineSeries::new(max_series.iter().cloned(), RED.mix(0.9)))?
+    // Max temperature line (red, thick)
+    let max_style = ShapeStyle {
+        color: RED.mix(0.9),
+        filled: false,
+        stroke_width: 2,
+    };
+    chart.draw_series(LineSeries::new(max_series.iter().cloned(), max_style))?
         .label("Max Temp")
-        .legend(move |(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], RED));
+        .legend(move |(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], ShapeStyle { color: RED.mix(0.9), filled: false, stroke_width: 2 }));
 
     // Min temperature line (blue)
     let min_series: Vec<(NaiveDate, f64)> =
         dates.iter().zip(daily.temperature_2m_min.iter()).map(|(d, t)| (*d, *t)).collect();
-    chart.draw_series(LineSeries::new(min_series.iter().cloned(), BLUE.mix(0.9)))?
+    // Min temperature line (blue, thick)
+    let min_style = ShapeStyle {
+        color: BLUE.mix(0.9),
+        filled: false,
+        stroke_width: 2,
+    };
+    chart.draw_series(LineSeries::new(min_series.iter().cloned(), min_style))?
         .label("Min Temp")
-        .legend(move |(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], BLUE));
+        .legend(move |(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], ShapeStyle { color: BLUE.mix(0.9), filled: false, stroke_width: 2 }));
 
     // Apparent max (red circles)
     let apparent_max_series: Vec<(NaiveDate, f64)> =
@@ -353,7 +373,8 @@ fn plot_conditions(city: &str, daily: &DailyForecast, out_dir: &Path) -> Result<
         .fold(f64::NEG_INFINITY, f64::max);
 
     // Split into two stacked charts
-    let areas = root.split_by_breakpoints([560], [10]);
+    // Split into two equal horizontal bands (precip top, wind bottom)
+    let areas = root.split_evenly((2, 1));
 
     // ---- Top: precipitation ----
     let mut precip_chart = ChartBuilder::on(&areas[0])
@@ -371,7 +392,8 @@ fn plot_conditions(city: &str, daily: &DailyForecast, out_dir: &Path) -> Result<
     // Draw precipitation as line with markers (area-like via line)
     let precip_series: Vec<(NaiveDate, f64)> =
         dates.iter().zip(daily.precipitation_sum.iter()).map(|(d, t)| (*d, *t)).collect();
-    precip_chart.draw_series(LineSeries::new(precip_series.iter().cloned(), RGBColor(135, 206, 235).mix(0.9)))?
+    let precip_style = ShapeStyle { color: RGBColor(135, 206, 235).mix(0.9), filled: false, stroke_width: 2 };
+precip_chart.draw_series(LineSeries::new(precip_series.iter().cloned(), precip_style))?
         .label("Precipitation")
         .legend(move |(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], RGBColor(135, 206, 235)));
 
@@ -396,7 +418,8 @@ fn plot_conditions(city: &str, daily: &DailyForecast, out_dir: &Path) -> Result<
     // Draw wind speed (steel blue line + circles)
     let wind_series: Vec<(NaiveDate, f64)> =
         dates.iter().zip(daily.wind_speed_10m_max.iter()).map(|(d, t)| (*d, *t)).collect();
-    wind_chart.draw_series(LineSeries::new(wind_series.iter().cloned(), RGBColor(70, 130, 180).mix(0.9)))?
+    let wind_style = ShapeStyle { color: RGBColor(70, 130, 180).mix(0.9), filled: false, stroke_width: 2 };
+wind_chart.draw_series(LineSeries::new(wind_series.iter().cloned(), wind_style))?
         .label("Wind Speed")
         .legend(move |(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], RGBColor(70, 130, 180)));
     wind_chart.draw_series(
@@ -406,7 +429,8 @@ fn plot_conditions(city: &str, daily: &DailyForecast, out_dir: &Path) -> Result<
     // Draw wind gusts (orange line + circles)
     let gust_series: Vec<(NaiveDate, f64)> =
         dates.iter().zip(daily.wind_gusts_10m_max.iter()).map(|(d, t)| (*d, *t)).collect();
-    wind_chart.draw_series(LineSeries::new(gust_series.iter().cloned(), RGBColor(255, 165, 0).mix(0.9)))?
+    let gust_style = ShapeStyle { color: RGBColor(255, 165, 0).mix(0.9), filled: false, stroke_width: 2 };
+wind_chart.draw_series(LineSeries::new(gust_series.iter().cloned(), gust_style))?
         .label("Wind Gusts")
         .legend(move |(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], RGBColor(255, 165, 0)));
     wind_chart.draw_series(
