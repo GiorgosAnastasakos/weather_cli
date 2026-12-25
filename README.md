@@ -2,7 +2,7 @@ cargo build --release
 sudo cp target/release/weather_cli  /usr/bin/   
 
 weather_cli --help   
-Get current weather and 5-day forecast for a city (Athens by default)   
+Get current weather and up to 15 day forecast for a city.   
 
 Usage: weather_cli [OPTIONS]   
 
