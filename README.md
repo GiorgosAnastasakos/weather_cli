@@ -20,7 +20,7 @@ Options:
   
   plots example
   
-  ![cli_env](./weather_cli.png)  
-  ![Condition forecast](./plots/forecast_conditions.png)  
-  ![Temperature forecast](./plots/forecast_temperature.png)  
+  ![cli_env](./weather_cli.png)     
+  ![Condition forecast](./plots/forecast_conditions.png)   
+  ![Temperature forecast](./plots/forecast_temperature.png)   
   
