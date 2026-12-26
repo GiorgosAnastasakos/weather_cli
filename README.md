@@ -1,3 +1,6 @@
+A quick cli weather tool for current and forecast updates up to 15 days written in Rust.
+
+## Install with Cargo:
 cargo build --release   
 sudo cp target/release/weather_cli  /usr/bin/   
 
