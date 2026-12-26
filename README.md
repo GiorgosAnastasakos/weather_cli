@@ -18,7 +18,9 @@ Options:
   -h, --help                   Print help  
   -V, --version                Print version  
   
-  plots example
+  plots example  
+  
+  weather_cli -c "Athens" -p -d 15  
   
   ![cli_env](./weather_cli.png)     
   ![Condition forecast](./plots/forecast_conditions.png)   
